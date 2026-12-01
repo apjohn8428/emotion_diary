@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './Editor.css';
 import { emotionList, getFormattedDate } from '../util';
 import Button from './Button';
 import { useNavigate } from 'react-router-dom';
+import EmotionItem from './EmotionItem';
 
-function Editor({onSubmit}) {
+function Editor({initData,onSubmit}) {
     const navigate = useNavigate();
 
     //일기 객체
@@ -42,6 +43,24 @@ function Editor({onSubmit}) {
     function handleOnGoBack() {
         navigate(-1);
     }
+    //클릭된 감정 이미지 id값을 처리하는 이벤트 핸들러 -> emotionId 값으로 대입시키는 함수
+    function handleChangeEmotion(emotionId) { //클릭된 감정 이미지 번호가 인수로 입력 - emotionId
+        setState(
+            {
+                ...state,
+                emotionId
+            }
+        );
+    }
+    //initData 값의 변화를 반영하는 함수
+    useEffect(() => {
+        if(initData) {
+            setState({
+                ...initData,
+                date:getFormattedDate(new Date(parseInt(initData.date)))
+            })
+        }
+    },[initData]);
 
     return(
         <div className='Editor'>
@@ -55,9 +74,10 @@ function Editor({onSubmit}) {
                 <h4>오늘의 감정</h4>
                 <div className='input_wrapper emotion_list_wrapper'>
                     {emotionList.map((item) => (
-                        <img key={item.id} alt={`emotion${item.id}`} src={item.img} />
+                        <EmotionItem key={item.id} {...item}
+                        onClick={handleChangeEmotion} isSelected={item.id === state.emotionId} />
                     )
-                    )}
+                    )}      
                 </div>
             </div>
             <div className='editor_section'>
